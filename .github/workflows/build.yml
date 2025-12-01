@@ -1,0 +1,28 @@
+name: Build SS Server
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install shadowsocks
+        run: |
+          sudo apt update
+          sudo apt install -y shadowsocks-libev
+
+      - name: Generate SS link
+        run: |
+          PORT=$((10000 + RANDOM % 40000))
+          PASSWORD=$(openssl rand -hex 8)
+          METHOD="aes-256-gcm"
+          echo "ss-local -s 127.0.0.1 -p $PORT -l 1080 -k $PASSWORD -m $METHOD" > run_ss.txt
+          echo "ss://$METHOD:$PASSWORD@127.0.0.1:$PORT" > ss_link.txt
+
+      - name: Upload Result
+        uses: actions/upload-artifact@v3
+        with:
+          name: ss-config
+          path: ss_link.txt
